@@ -29,7 +29,7 @@ LIMITE_S=60
 # Repetições por tamanho.
 repeticoes_para() {
     case "$1" in
-        100|1000|10000) echo 10 ;;
+        100|1000|10000) echo 30 ;;
         100000)         echo 5  ;;
         *)              echo 3  ;;
     esac

@@ -1,0 +1,11 @@
+Modo: matriz
+Inicio: 2026-12-11 16:48:33
+Commit: 7fe7e8f
+ATENCAO: src/ tem alteracoes sem commit -- o hash acima nao descreve exatamente o codigo usado
+Compilador: gcc.exe (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0
+Opcoes: -O2 -Wall -Wextra -std=c11 -Wl,--no-insert-timestamp
+Sistema: MINGW64_NT-10.0-26300 Acer 3.6.12-d25c02bd.x86_64 2026-11-13 15:51 UTC x86_64 Msys
+Semente: 2026
+Limite por repeticao: 60 s
+Algoritmos: bubble heap merge quick quick_ingenuo
+Fim: 2026-12-11 16:53:58

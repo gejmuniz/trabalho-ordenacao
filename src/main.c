@@ -51,7 +51,7 @@
    K é escolhido para que o lote tenha ~ELEMENTOS_POR_LOTE elementos:
      n = 100 -> K = 1000;  n = 1.000 -> K = 100;  n = 10.000 -> K = 10;
      n >= 100.000 -> K = 1 (medição direta). */
-#define ELEMENTOS_POR_LOTE 100000
+#define ELEMENTOS_POR_LOTE 1
 
 static int tamanho_lote(int n) {
 #ifdef CONTAR
