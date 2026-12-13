@@ -1,4 +1,4 @@
-"""Análise dos experimentos: estatísticas, razões de crescimento e os 3 gráficos.
+"""Análise dos experimentos: estatísticas, razões de crescimento e os gráficos.
 
 Uso (na raiz do projeto):
     python analise/analise.py            -> usa dados/tempos.csv, dados/contagens.csv
@@ -11,7 +11,8 @@ Gera:
     dados/<prefixo>razoes_crescimento.csv mediana(10n) / mediana(n)  (hipótese H6)
     dados/<prefixo>falhas.csv             cenários com timeout / crash / nao_executado / erro
     graficos/<prefixo>grafico1_tempo_x_tamanho.png
-    graficos/<prefixo>grafico2_distribuicao.png
+    graficos/<prefixo>grafico2_n10000.png
+    graficos/<prefixo>grafico2_n100000.png
     graficos/<prefixo>grafico3_estresse.png
 """
 
@@ -48,7 +49,7 @@ NOME_DIST = {"aleatorio": "Aleatório", "crescente": "Crescente",
              "decrescente": "Decrescente", "iguais": "Todos iguais",
              "poucos_distintos": "Poucos distintos"}
 
-N_GRAFICO2 = 10_000          # n fixo do gráfico 2 (usa o maior disponível se faltar)
+N_GRAFICO2 = 10_000          # n fixo padrão do gráfico 2 (usa o maior disponível se faltar)
 
 TINTA = "#0b0b0b"            # texto principal
 TINTA_2 = "#52514e"          # texto secundário, eixos
@@ -159,16 +160,12 @@ def grafico1(est, saida):
         incl = inclinacao_loglog(g["n"], g["mediana"])
         legenda = s["nome"] + (f"  (inclinação ≈ {incl:.2f})" if incl is not None else "")
         ax.plot(g["n"], g["mediana"], color=s["cor"], marker=s["marcador"], label=legenda)
-        # rótulo direto no último ponto
-        ax.annotate(s["nome"], (g["n"].iloc[-1], g["mediana"].iloc[-1]),
-                    xytext=(6, 0), textcoords="offset points",
-                    va="center", fontsize=8.5, color=TINTA)
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlabel("Tamanho da entrada n (escala log)")
     rotulo_tempo(ax)
     ax.set_title("Gráfico 1 — Tempo × tamanho da entrada (vetor aleatório)", loc="left")
     ax.text(0, -0.2, "Escala log-log: O(n²) aparece como reta de inclinação ≈ 2; "
-            "O(n log n), de inclinação ≈ 1.", transform=ax.transAxes,
+            "O(n log n), de inclinação um pouco acima de 1.", transform=ax.transAxes,
             fontsize=8, color=TINTA_2)
     ax.legend(loc="upper left", fontsize=8.5)
     ax.margins(x=0.15)
@@ -177,10 +174,10 @@ def grafico1(est, saida):
     plt.close(fig)
 
 
-def grafico2(est, saida):
+def grafico2(est, saida, n_fixo=N_GRAFICO2):
     """Distribuição x desempenho, n fixo, barras agrupadas (eixo y em log)."""
     ns = sorted(est["n"].unique())
-    n = N_GRAFICO2 if N_GRAFICO2 in ns else max(ns)
+    n = n_fixo if n_fixo in ns else max(ns)
     dados = est[est["n"] == n]
     algs = [a for a in ORDEM_ALG if a in set(est["algoritmo"])]
     dists = [d for d in ORDEM_DIST if d in set(est["distribuicao"])]
@@ -286,7 +283,8 @@ def main():
     fal.to_csv(DADOS / f"{prefixo}falhas.csv", index=False)
 
     grafico1(est, GRAFICOS / f"{prefixo}grafico1_tempo_x_tamanho.png")
-    grafico2(est, GRAFICOS / f"{prefixo}grafico2_distribuicao.png")
+    grafico2(est, GRAFICOS / f"{prefixo}grafico2_n10000.png", 10_000)
+    grafico2(est, GRAFICOS / f"{prefixo}grafico2_n100000.png", 100_000)
     grafico3(est, fal, limite, GRAFICOS / f"{prefixo}grafico3_estresse.png")
 
     # Resumo no terminal
