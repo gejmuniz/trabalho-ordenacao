@@ -88,23 +88,24 @@ Todas têm a mesma assinatura: `void nome(int *v, int n)`.
 |---|---|---|
 | **BubbleSort** ✅ | Flag "houve troca" + limite que encolhe; troca só com `>` | Flag dá melhor caso O(n) no vetor ordenado; `>` mantém a estabilidade |
 | **HeapSort** ✅ | Construção bottom-up (Floyd, O(n)); `sift_down` **iterativo**; índices a partir de 0 | Sem recursão nenhuma (contraste com Quick/Merge) |
-| **MergeSort** ⏳ | Top-down recursivo; vetor auxiliar alocado **uma vez**; `<=` no merge; **sem** a otimização "pular merge se já ordenado" | Alocar a cada chamada mediria o `malloc`; `<=` garante estabilidade; sem a otimização ele mantém o comportamento teórico de tempo igual em qualquer distribuição |
-| **QuickSort melhorado** ⏳ | Pivô **mediana de três** + partição de **Hoare** | Versão "oficial" na comparação. Mediana de três evita o pior caso em vetores ordenados; Hoare divide elementos iguais ao meio |
-| **QuickSort ingênuo** ⏳ | Pivô = último elemento + partição de **Lomuto** | Bônus: demonstra o pior caso O(n²) em vetores ordenados/iguais e o estouro de pilha (crash) no teste de estresse |
+| **MergeSort** ✅ | Top-down recursivo; vetor auxiliar alocado **uma vez**; `<=` no merge; **sem** a otimização "pular merge se já ordenado" | Alocar a cada chamada mediria o `malloc`; `<=` garante estabilidade; sem a otimização ele mantém o comportamento teórico de tempo igual em qualquer distribuição |
+| **QuickSort melhorado** ✅ | Pivô **mediana de três** + partição de **Hoare** | Versão "oficial" na comparação. Mediana de três evita o pior caso em vetores ordenados; Hoare divide elementos iguais ao meio |
+| **QuickSort ingênuo** ✅ | Pivô = último elemento + partição de **Lomuto** | Bônus: demonstra o pior caso O(n²) em vetores ordenados/iguais e o estouro de pilha (crash) no teste de estresse |
 
-### Medição (a implementar)
+### Medição
 - Cada algoritmo recebe uma **cópia** do mesmo vetor original.
 - Mede-se **só** a chamada do algoritmo (fora: geração, cópia, validação, escrita no CSV).
-- Relógio de alta precisão (`clock_gettime(CLOCK_MONOTONIC)` ou `QueryPerformanceCounter`).
+- Relógio de alta precisão (`QueryPerformanceCounter` no Windows; `clock_gettime(CLOCK_MONOTONIC)` nos demais sistemas).
 - Cada cenário roda em **processo separado**, com limite de tempo: se o Quick ingênuo estourar a pilha, só aquele processo morre.
-- Compilação com `gcc -O2`.
+- Compilação com `gcc -O2 -Wall -Wextra -std=c11`.
+- **Lote = 1** (`ELEMENTOS_POR_LOTE 1` em `main.c`): cada repetição ordena uma única cópia. A primeira versão ordenava um lote de 100 cópias do mesmo vetor para n pequeno e dividia o tempo; isso fez o QuickSort em n = 1.000 parecer ~3× mais rápido (13 µs contra 42 µs), provavelmente por o preditor de desvios do processador memorizar o padrão. Os dados da primeira versão ficam em `dados/tempos_lote100.csv` como evidência.
 
-### Pendente de decisão
-- [ ] Número de repetições por tamanho (sugestão: 10 para n ≤ 10.000; 5 para 100.000; 3 para 1.000.000).
-- [ ] Tempo limite por execução no teste de estresse (sugestão: 60 s).
-- [ ] Manter a pilha padrão do Windows (1 MB) ou aumentá-la na compilação. Afeta quando o Quick ingênuo estoura — bom tema para a pergunta "o limite depende do algoritmo, da implementação ou do computador?".
-- [ ] A matriz do enunciado tem "10000" na segunda coluna do "Ordenado Crescente" — provável erro de digitação de 1.000; confirmar com a professora (por ora tratamos como 1.000).
-- [ ] O `malloc` do vetor auxiliar do MergeSort entra na medição? (sugestão: sim, é custo do algoritmo; documentar na Metodologia).
+### Decisões fechadas
+- [x] Repetições por tamanho: **30** para n ≤ 10.000 (mais repetições compensam o ruído do lote 1), **5** para 100.000 e **3** para 1.000.000.
+- [x] Tempo limite: **60 s por repetição** (o cenário inteiro tem 60 s × nº de repetições).
+- [x] Pilha: **padrão do Windows**, sem alteração na compilação (não medimos o tamanho). O Quick ingênuo estoura em n = 100.000 nos vetores crescente, decrescente e todos iguais.
+- [x] "10000" na segunda coluna do "Ordenado Crescente" da matriz do enunciado: tratado como **1.000** (provável erro de digitação). Nossa matriz roda os 4 tamanhos em todas as distribuições. [Confirmar com a professora.]
+- [x] O `malloc` do vetor auxiliar do MergeSort **entra** na medição (é custo do algoritmo).
 
 ---
 
@@ -138,6 +139,24 @@ heap,iguais,1000,2026,2994,999,ok
 | `status` | `ok`, `erro_validacao`, `timeout` (passou do limite), `crash` (ex.: estouro de pilha), `nao_executado` (estimativa acima do limite, não rodado) |
 
 O script de análise deve **separar** as execuções `ok` das demais: as outras não entram nas médias, mas aparecem no relatório (testes de estresse) e no Gráfico 3.
+
+### Arquivos gerados em `dados/`
+| Arquivo | Conteúdo |
+|---|---|
+| `tempos.csv`, `contagens.csv` | execuções individuais da matriz (n = 100 a 100.000) |
+| `estresse_tempos.csv`, `estresse_contagens.csv` | teste de estresse (aleatório, n = 1.000.000) |
+| `estatisticas.csv`, `razoes_crescimento.csv`, `falhas.csv` | gerados por `analise/analise.py` (média, mediana, desvio-padrão, mínimo, máximo, coeficiente de variação, razões 10n/n, cenários com falha) |
+| `ambiente_*.txt`, `erros_*.log`, `NOTA_AMBIENTE.txt` | ambiente de cada rodada (commit, compilador, sistema), erros dos programas e nota sobre o commit |
+| `tempos_lote100.csv`, `ambiente_matriz_lote100.txt`, `erros_matriz_lote100.log` | primeira versão da medição (lote de 100 cópias), guardada como evidência |
+
+### Reproduzir a análise
+```bash
+pip install pandas matplotlib numpy
+./rodar.sh matriz        # Git Bash; apague tempos.csv e contagens.csv antes de repetir
+./rodar.sh estresse      # apague estresse_*.csv antes de repetir
+python analise/analise.py
+```
+O script gera `estatisticas.csv`, `razoes_crescimento.csv`, `falhas.csv` e os gráficos em `graficos/` (`grafico1_tempo_x_tamanho.png`, `grafico2_n10000.png`, `grafico2_n100000.png`, `grafico3_estresse.png`).
 
 ---
 
@@ -178,7 +197,7 @@ O script de análise deve **separar** as execuções `ok` das demais: as outras 
 - [x] Programa de medição (`main.c`) e script que roda a matriz de experimentos
 
 ### Experimentos
-- [x] Fechar os itens "Pendente de decisão" (seção 3)
+- [x] Fechar as decisões em aberto (seção 3, "Decisões fechadas")
 - [x] Piloto (n = 100 e 1.000)
 - [x] Matriz completa (até 100.000)
 - [x] Teste de estresse (aleatório até 1.000.000)
@@ -187,11 +206,12 @@ O script de análise deve **separar** as execuções `ok` das demais: as outras 
 ### Análise
 - [x] Script Python (pandas + matplotlib) que lê `tempos.csv` e `contagens.csv` e calcula média, mediana e desvio-padrão por cenário — pode ser feito antes dos dados reais, com um CSV de exemplo no formato da seção 4
 - [x] Gráfico 1 — tempo × tamanho (sugestão: escala log-log; O(n²) aparece com inclinação ~2, O(n log n) com ~1)
-- [x] Gráfico 2 — distribuição × desempenho, n fixo (sugestão: barras agrupadas, n = 10.000)
+- [x] Gráfico 2 — distribuição × desempenho, n fixo (barras agrupadas, n = 10.000 e n = 100.000)
 - [x] Gráfico 3 — estresse: tempos no aleatório crescendo, com o limite de tempo como linha horizontal
-- [ ] Tabela-síntese final comparando os quatro algoritmos
+- [x] Tabela-síntese final comparando os quatro algoritmos (no relatório, seção 8)
 
 ### Relatório
+(marcar cada item ao fechar o PDF final)
 - [ ] 1. Introdução
 - [ ] 2. Algoritmos (implementações, características teóricas, referências)
 - [ ] 3. Metodologia experimental
@@ -206,7 +226,8 @@ O script de análise deve **separar** as execuções `ok` das demais: as outras 
 
 ### Entrega e apresentação
 - [ ] Os dois leram e entenderam todo o código e a análise (a professora pode perguntar a qualquer um)
-- [ ] Entregar código-fonte, CSVs e relatório
+- [ ] Entregar código-fonte, CSVs e relatório (PDF final também em `relatorios/`)
+- [ ] Vídeo de até 10 minutos mostrando a implementação e as principais características (confirmar no Moodle se vale para a turma A)
 - [ ] Preencher o formulário coletivo
 - [ ] Preparar a discussão em aula (20% da nota)
 
@@ -215,4 +236,4 @@ O script de análise deve **separar** as execuções `ok` das demais: as outras 
 ## 7. Origem do código e uso de IA
 
 - Algoritmos baseados nos slides da disciplina e em Cormen et al., *Algoritmos: Teoria e Prática* (BubbleSort cap. 2, HeapSort cap. 6, MergeSort cap. 2, QuickSort cap. 7), com adaptações descritas na seção 3.
-- O código foi desenvolvido com auxílio de IA (Claude, da Anthropic) para estruturação, implementação e testes, sob orientação e revisão da dupla. Cada um deve registrar aqui também o uso de IA na sua parte, para a Declaração de uso de IA do relatório.
+- O código foi desenvolvido com auxílio de IA (Claude, da Anthropic) para estruturação, implementação e testes, sob orientação e revisão da dupla. A IA também ajudou na análise dos resultados e no rascunho do relatório.
