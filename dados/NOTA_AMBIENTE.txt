@@ -1,0 +1,17 @@
+Nota sobre o commit do codigo usado em cada rodada
+===================================================
+
+A matriz (tempos.csv, contagens.csv) rodou com o codigo do commit 9b5cfd9.
+O ambiente_matriz.txt registra 7fe7e8f com o aviso de alteracoes pendentes:
+eram ELEMENTOS_POR_LOTE = 1 (src/main.c) e 30 repeticoes para n <= 10.000
+(rodar.sh), commitadas em seguida no 9b5cfd9.
+
+O estresse (n = 1.000.000) rodou no commit 7fe7e8f. Com n >= 100.000 o lote ja
+era 1 nas duas versoes do main.c (tamanho_lote devolve 1), entao as medicoes
+sao equivalentes.
+
+As contagens de comparacoes e trocas sao deterministicas e nao dependem do
+lote nem do relogio: sao iguais nas duas versoes da medicao.
+
+Computador: Intel Core i7-13620H (10 nucleos, 16 threads), 15,7 GB de RAM,
+Windows (MSYS2/Git Bash), gcc 16.2.0, opcoes -O2 -Wall -Wextra -std=c11.
